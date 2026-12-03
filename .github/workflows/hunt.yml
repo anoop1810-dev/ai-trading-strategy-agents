@@ -1,0 +1,44 @@
+name: Strategy hunt
+
+on:
+  schedule:
+    - cron: "17 * * * *"      # every hour, at minute 17
+  workflow_dispatch: {}        # "Run workflow" button for a manual run
+
+permissions:
+  contents: write              # to commit results/ back to the repo
+
+concurrency:
+  group: strategy-hunt
+  cancel-in-progress: false    # never run two hunts at once
+
+jobs:
+  hunt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: pip install -e .
+      - name: Hunt (one cycle)
+        env:
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          ATSA_MODEL: ${{ vars.ATSA_MODEL }}
+        run: |
+          if [ -z "$XAI_API_KEY" ]; then echo "::error::Add the XAI_API_KEY repository secret first"; exit 1; fi
+          [ -n "$ATSA_MODEL" ] || unset ATSA_MODEL
+          atsa run --config hunter.yaml
+      - name: Save results
+        if: always()
+        run: |
+          git config user.name "strategy-hunt-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f results/
+          git diff --cached --quiet && exit 0
+          git commit -m "Hunt results $(date -u +'%Y-%m-%d %H:%M UTC')"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

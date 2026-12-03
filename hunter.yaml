@@ -1,0 +1,22 @@
+# Config for the hourly cloud hunt (.github/workflows/hunt.yml).
+# The Grok key comes from the XAI_API_KEY repository secret, never from this file.
+llm:
+  provider: xai
+  model: grok-4               # overridden by the ATSA_MODEL repository variable, if set
+  temperature: 0.8
+
+data:
+  source: binance
+  symbols: [BTCUSDT, ETHUSDT, SOLUSDT]
+  interval: 1d
+  start: "2019-01-01"
+
+swarm:
+  strategies_per_agent: 6
+  generations: 3
+  concurrency: 6
+
+runtime:
+  db_path: results/atsa.db    # committed back after every run, so winners carry over
+  reports_dir: results/reports
+  parallel_symbols: 3
