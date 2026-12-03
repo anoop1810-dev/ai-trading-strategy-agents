@@ -1,0 +1,14 @@
+{
+  "generated_at": "2026-12-03T04:39:40Z",
+  "engine": "ai-trading-strategy-agents",
+  "settings": {
+    "provider": "anthropic",
+    "model": "claude-sonnet-5-5",
+    "source": "binance",
+    "interval": "1d",
+    "fee_bps": 5.0,
+    "slippage_bps": 5.0,
+    "oos_fraction": 0.3
+  },
+  "strategies": []
+}
