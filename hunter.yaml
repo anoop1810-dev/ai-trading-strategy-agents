@@ -1,9 +1,10 @@
 # Config for the hourly cloud hunt (.github/workflows/hunt.yml).
-# The Grok key comes from the XAI_API_KEY repository secret, never from this file.
+# API keys come from repository secrets (ANTHROPIC_API_KEY or XAI_API_KEY), never from this file.
 llm:
-  provider: xai
-  model: grok-4               # overridden by the ATSA_MODEL repository variable, if set
-  temperature: 0.8
+  provider: anthropic         # overridden by the ATSA_PROVIDER repository variable (e.g. xai for Grok)
+  model: claude-opus-5-5      # overridden by the ATSA_MODEL repository variable
+  temperature: null           # current Claude models reject a temperature setting
+  max_output_tokens: 16000    # room for the model's thinking plus the strategy list
 
 data:
   source: binance

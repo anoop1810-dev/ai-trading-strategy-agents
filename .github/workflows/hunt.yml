@@ -26,11 +26,14 @@ jobs:
         run: pip install -e .
       - name: Hunt (one cycle)
         env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          ATSA_PROVIDER: ${{ vars.ATSA_PROVIDER }}
           ATSA_MODEL: ${{ vars.ATSA_MODEL }}
         run: |
-          if [ -z "$XAI_API_KEY" ]; then echo "::error::Add the XAI_API_KEY repository secret first"; exit 1; fi
-          [ -n "$ATSA_MODEL" ] || unset ATSA_MODEL
+          if [ -z "$ANTHROPIC_API_KEY$XAI_API_KEY" ]; then
+            echo "::error::Add an ANTHROPIC_API_KEY (Claude) or XAI_API_KEY (Grok) repository secret first"; exit 1
+          fi
           atsa run --config hunter.yaml
       - name: Save results
         if: always()
