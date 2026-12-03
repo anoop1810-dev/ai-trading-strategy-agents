@@ -17,8 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}   # latest commit, so re-runs also start from the newest saved results
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
@@ -56,5 +58,11 @@ jobs:
           git add -f results/
           git diff --cached --quiet && exit 0
           git commit -m "Hunt results $(date -u +'%Y-%m-%d %H:%M UTC')"
-          git pull --rebase origin "${GITHUB_REF_NAME}"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+          for attempt in 1 2 3; do
+            # on a clash over results/, keep this run's files (they are the newest)
+            git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" || {
+              git checkout --theirs -- results/ && git add -f results/ && GIT_EDITOR=true git rebase --continue; }
+            git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep 5
+          done
+          exit 1
