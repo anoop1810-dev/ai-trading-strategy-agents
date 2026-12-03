@@ -35,6 +35,19 @@ jobs:
             echo "::error::Add an ANTHROPIC_API_KEY (Claude) or XAI_API_KEY (Grok) repository secret first"; exit 1
           fi
           atsa run --config hunter.yaml
+      - name: Check the AI model answered
+        run: |
+          python - <<'PY'
+          import json, sqlite3, sys
+          row = sqlite3.connect("results/atsa.db").execute(
+              "select model, usage from runs order by id desc limit 1").fetchone()
+          calls = json.loads(row[1] or "{}").get("calls", 0)
+          print(f"model {row[0]!r}: {calls} successful AI calls")
+          if calls == 0:
+              print(f"::error::No AI call succeeded. Check the API key secret and that the model name "
+                    f"{row[0]!r} is an exact model ID (e.g. claude-sonnet-5-5).")
+              sys.exit(1)
+          PY
       - name: Save results
         if: always()
         run: |
